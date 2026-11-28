@@ -626,14 +626,14 @@ function renderCommentAutomation(status){
  form.querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=!status.canManage);
 }
 function addCommentCampaign(campaign={}){
- const row=node('fieldset','','instagram-rules');row.append(node('legend','Regla de servicio'));
+ const row=node('fieldset','','ig-campaign');row.append(node('legend','Regla de servicio'));
  const field=(label,name,tag='input',value='')=>{const l=node('label',label),input=document.createElement(tag);input.dataset.field=name;if(tag!=='select')input.value=value;l.append(input);row.append(l);return input;};
  const service=field('Servicio con texto comercial aprobado','serviceCode','select');service.add(new Option('Elegir servicio',''));for(const s of catalogServices.filter(s=>s.approved&&s.active))service.add(new Option(s.name,s.code));service.value=campaign.serviceCode||'';
  const keywords=field('Palabras o frases, separadas por comas','keywords','textarea',(campaign.keywords||[]).join(', '));keywords.maxLength=1200;keywords.required=true;
  const media=field('Publicaciones de esta regla (opcional, identificadores separados por comas)','mediaIds','input',(campaign.mediaIds||[]).join(', '));media.maxLength=2100;
  const publicReply=field('Aviso público después de enviar el privado','publicReply','input',campaign.publicReply||'Le enviamos la información por mensaje privado. Revise sus DMs y solicitudes de mensajes.');publicReply.maxLength=300;publicReply.required=true;
- const copy=node('p','','muted');const showCopy=()=>{const s=catalogServices.find(s=>s.code===service.value);copy.textContent=s?'Privado previsto: '+(s.public_copy||'Falta texto comercial aprobado.'):'Seleccioná un servicio para ver el privado.';};row.append(copy);service.onchange=showCopy;showCopy();
- const remove=node('button','Quitar regla');remove.type='button';remove.onclick=()=>row.remove();row.append(remove);$('#igCampaigns').append(row);
+ const copy=node('p','','ig-private-preview');const showCopy=()=>{const s=catalogServices.find(s=>s.code===service.value);copy.textContent=s?'Privado previsto: '+(s.public_copy||'Falta texto comercial aprobado.'):'Seleccioná un servicio para ver el privado.';};row.append(copy);service.onchange=showCopy;showCopy();
+ const remove=node('button','Quitar regla','danger-soft');remove.type='button';remove.onclick=()=>row.remove();row.append(remove);$('#igCampaigns').append(row);
 }
 function readCommentAutomation(){return {enabled:$('#igAutoEnabled').checked,campaigns:[...$('#igCampaigns').children].map(row=>{const value=name=>row.querySelector('[data-field="'+name+'"]').value;const split=name=>value(name).split(',').map(x=>x.trim()).filter(Boolean);return {serviceCode:value('serviceCode'),keywords:split('keywords'),mediaIds:split('mediaIds'),publicReply:value('publicReply')};})};}
 $('#igAddCampaign').onclick=()=>addCommentCampaign();
