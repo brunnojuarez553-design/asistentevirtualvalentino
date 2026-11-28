@@ -605,7 +605,7 @@ async function refreshInstagramConnection(){
   const returned=new URLSearchParams(location.search);
   status.textContent=(returned.get('instagram')==='error'?'Meta no completó la autorización. Volvé a conectar. ':'')+(r.needsReconnect?'La autorización venció. Renovala para continuar. ':r.connected?'@'+r.username+(r.receiving?' · Recepción habilitada. '+(r.commentAutomation?.enabled?'Reglas de comentarios activadas.':'Comentarios automáticos desactivados.'):' · Cuenta autorizada; falta habilitar recepción.'):(r.configured?'Listo para autorizar una cuenta profesional.':'Conexión pendiente de configuración por Austral.'));
   document.querySelectorAll('#channels .channel-card').forEach((card,index)=>{if(index>0)card.querySelector('.channel-state').textContent=r.receiving?'RECEPCIÓN HABILITADA':r.connected?'AUTORIZADA':'SIN CONECTAR';});
-  button.textContent=r.needsReconnect?'Renovar autorización':r.connected?'Habilitar recepción':'Conectar Instagram';button.disabled=!r.configured||!r.canManage||(r.connected&&r.receiving&&!r.needsReconnect);
+  button.textContent=r.needsReconnect?'Renovar autorización':r.connected?(r.receiving?'Cuenta conectada':'Habilitar recepción'):'Conectar Instagram';button.disabled=!r.configured||!r.canManage||(r.connected&&r.receiving&&!r.needsReconnect);
   button.onclick=async()=>{button.disabled=true;try{if(r.connected&&!r.needsReconnect){await api('instagram/prepare',{});await refreshInstagramConnection();}else{const result=await api('instagram/connect',{});const url=new URL(result.url);if(url.origin!=='https://www.facebook.com')throw Error('URL de autorización inválida');location.assign(url.href);}}catch(e){status.textContent=e.message;button.disabled=false;}};
   form.hidden=!r.connected;$('#igDiagnostics').hidden=!r.connected;$('#igDiagnose').disabled=!r.canManage||r.needsReconnect;$('#igSync').disabled=!r.canManage||r.needsReconnect||!r.receiving;$('#igSyncComments').disabled=!r.canManage||r.needsReconnect||!r.receiving;$('#igMessages').checked=r.rules.messages;$('#igComments').checked=r.rules.comments;$('#igKeywords').value=r.rules.keywords.join(', ');$('#igMediaIds').value=r.rules.mediaIds.join(', ');
   form.querySelectorAll('input,textarea,button').forEach(el=>el.disabled=!r.canManage);
@@ -626,14 +626,14 @@ function renderCommentAutomation(status){
  form.querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=!status.canManage);
 }
 function addCommentCampaign(campaign={}){
- const row=node('fieldset','','instagram-rules');row.append(node('legend','Regla de servicio'));
+ const row=node('fieldset','','ig-campaign');row.append(node('legend','Regla de servicio'));
  const field=(label,name,tag='input',value='')=>{const l=node('label',label),input=document.createElement(tag);input.dataset.field=name;if(tag!=='select')input.value=value;l.append(input);row.append(l);return input;};
  const service=field('Servicio con texto comercial aprobado','serviceCode','select');service.add(new Option('Elegir servicio',''));for(const s of catalogServices.filter(s=>s.approved&&s.active))service.add(new Option(s.name,s.code));service.value=campaign.serviceCode||'';
  const keywords=field('Palabras o frases, separadas por comas','keywords','textarea',(campaign.keywords||[]).join(', '));keywords.maxLength=1200;keywords.required=true;
  const media=field('Publicaciones de esta regla (opcional, identificadores separados por comas)','mediaIds','input',(campaign.mediaIds||[]).join(', '));media.maxLength=2100;
  const publicReply=field('Aviso público después de enviar el privado','publicReply','input',campaign.publicReply||'Le enviamos la información por mensaje privado. Revise sus DMs y solicitudes de mensajes.');publicReply.maxLength=300;publicReply.required=true;
- const copy=node('p','','muted');const showCopy=()=>{const s=catalogServices.find(s=>s.code===service.value);copy.textContent=s?'Privado previsto: '+(s.public_copy||'Falta texto comercial aprobado.'):'Seleccioná un servicio para ver el privado.';};row.append(copy);service.onchange=showCopy;showCopy();
- const remove=node('button','Quitar regla');remove.type='button';remove.onclick=()=>row.remove();row.append(remove);$('#igCampaigns').append(row);
+ const copy=node('p','','ig-private-preview');const showCopy=()=>{const s=catalogServices.find(s=>s.code===service.value);copy.textContent=s?'Privado previsto: '+(s.public_copy||'Falta texto comercial aprobado.'):'Seleccioná un servicio para ver el privado.';};row.append(copy);service.onchange=showCopy;showCopy();
+ const remove=node('button','Quitar regla','danger-soft');remove.type='button';remove.onclick=()=>row.remove();row.append(remove);$('#igCampaigns').append(row);
 }
 function readCommentAutomation(){return {enabled:$('#igAutoEnabled').checked,campaigns:[...$('#igCampaigns').children].map(row=>{const value=name=>row.querySelector('[data-field="'+name+'"]').value;const split=name=>value(name).split(',').map(x=>x.trim()).filter(Boolean);return {serviceCode:value('serviceCode'),keywords:split('keywords'),mediaIds:split('mediaIds'),publicReply:value('publicReply')};})};}
 $('#igAddCampaign').onclick=()=>addCommentCampaign();

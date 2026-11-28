@@ -143,3 +143,109 @@ footer .footer-brand{margin-left:auto;color:#7d8da4}
 
 
 .instagram-connect-card{margin-top:1.5rem}.instagram-connect-card .wa-connect-mark{color:#dba9e9;background:rgba(190,120,205,.09);border-color:rgba(190,120,205,.25)}.instagram-rules{display:grid;gap:1rem;margin:1.5rem 2rem;padding:1.5rem;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:16px}.instagram-rules[hidden]{display:none}.instagram-rules h4{font-size:1.1rem;margin:0}.instagram-rule-channels{display:flex;gap:1rem;flex-wrap:wrap}.instagram-rules label{font-size:.95rem}.instagram-rules .muted{font-size:.9rem;margin:0}.instagram-rules textarea{width:100%;box-sizing:border-box}.instagram-rules button{justify-self:start}@media(max-width:640px){.instagram-rules{margin:1rem;padding:1rem}.instagram-rule-channels{display:grid}}
+
+/* Platform audit: shared controls, readable forms and compact integration tools. */
+:root{color-scheme:dark;--control-radius:10px}
+body{font-size:16px;line-height:1.5}
+main,.view-section,.settings-grid>*,.workspace>*,.field-row>*{min-width:0}
+button{min-height:44px;max-width:100%;border-radius:var(--control-radius);font-size:14px;line-height:1.45;white-space:normal}
+button:disabled{cursor:not-allowed}
+input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px;line-height:1.5;min-width:0;max-width:100%;border-radius:var(--control-radius);padding:12px 14px}
+input::placeholder,textarea::placeholder{color:#929daf;opacity:1}
+select{appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b5becc' stroke-width='1.8'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+label,.service-form label,.designer-form label{font-size:14px;line-height:1.6}
+input[type=checkbox],input[type=radio],.toggle input[type=checkbox]{width:20px;height:20px;min-width:20px;min-height:20px;flex:0 0 20px;padding:0;margin:2px 0 0;accent-color:var(--accent);border-radius:4px;cursor:pointer;box-shadow:none}
+.toggle{display:flex;align-items:flex-start;gap:12px;cursor:pointer;min-width:0;line-height:1.6}
+.toggle>span{display:block;min-width:0}
+.toggle strong{display:block;font-size:14px;font-weight:600;color:var(--text)}
+.toggle small{display:block;font-size:13px;line-height:1.6;color:#a6b2c4;margin-top:3px}
+.toggle:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+.toggle:has(input:disabled){cursor:not-allowed;opacity:.65}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #f0a15e;outline-offset:3px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{box-shadow:none}
+.primary,.ghost-btn{font-size:14px}
+.primary{border-radius:10px}
+.muted{line-height:1.7}
+.panelhead small,.item small,.message small,.stat-card>small,.sidebar-status small,.system-note p,.subtle{font-size:13px;line-height:1.6}
+.message p,.settings p,.rule-card p:not(.eyebrow),.onboarding-form p{font-size:16px;line-height:1.7}
+.message{max-width:min(88%,700px)}
+.messages{min-height:300px;height:clamp(300px,42vh,560px)}
+.metrics span,.stat-head span,.catalog-entry-info small,.catalog-stats span,.form-status{font-size:13px}
+.catalog-entry-info strong{font-size:15px;line-height:1.5}
+.sidebar-nav .nav{font-size:14px;min-height:46px}
+.sidebar .tenant-picker{margin:12px 2px 24px;font-size:13px}
+.sidebar .tenant-picker select{font-size:14px}
+.sidebar-status strong,.business-context-main strong{font-size:13px}
+.business-context-main small{font-size:12px}
+.hero-header{min-height:0;padding:12px 0 24px;margin-bottom:20px}
+.hero-header h1{font-size:clamp(28px,2.6vw,42px);margin:14px 0 12px}
+.hero-header p.muted{font-size:14px;max-width:680px}
+.section-heading .muted,.catalog-head p.muted{font-size:15px}
+.section-heading h2{letter-spacing:-.7px}
+.banner span:not(.banner-icon){font-size:14px;font-weight:400}
+.banner{align-items:flex-start}
+.banner strong{padding-top:9px}
+.form-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px}
+.form-actions small{font-size:13px;color:#a7b3c5}
+.form-actions button{margin:0}
+[role=status]:empty{display:none}
+[role=status]{overflow-wrap:anywhere}
+#calendar .settings-card,#team .settings-card{padding:24px}
+#calendar .settings-card form,#team .settings-card form{padding:0;border:0}
+#calendar .settings-card h3,#team .settings-card h3{margin:0 0 16px;font-size:20px}
+#calendar .toggle,#team .toggle,.wa-test-form .toggle{padding:14px;border:1px solid var(--line);border-radius:10px;background:#ffffff03}
+#channels .whatsapp-connect-card{margin-bottom:24px;padding:28px 28px 0}
+#channels .wa-connect-intro{max-width:100%}
+#channels .wa-connect-description{font-size:16px;max-width:850px}
+#channels #waConnectTitle,#channels #igConnectTitle{font-size:24px;line-height:1.35;margin:0 0 12px;letter-spacing:-.5px}
+#channels .wa-connect-bottom{margin:24px 0;padding:18px 20px;align-items:center}
+#channels .wa-connect-feedback p{margin:6px 0 0;font-size:15px;line-height:1.65}
+#channels .wa-connect-note{margin:24px -28px 0;padding:16px 28px;font-size:13px}
+#channels .instagram-rules{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-items:start;gap:18px;min-height:0;margin:20px 0;padding:24px;border:1px solid var(--line);background:#080d1466;border-radius:14px}
+#channels .instagram-rules h4{margin:0;font-size:20px;line-height:1.4;letter-spacing:-.35px}
+#channels .instagram-rules p{margin:0;line-height:1.7}
+#channels .instagram-rules .muted{font-size:14px;color:#a6b2c4}
+#channels .instagram-rules label{font-size:14px;min-width:0}
+#channels .instagram-rules textarea{margin:8px 0 0;min-height:104px;font-weight:400}
+#channels .instagram-rules input:not([type=checkbox]),#channels .instagram-rules select{margin:8px 0 0}
+#channels .instagram-rules button{justify-self:start;align-self:start}
+.ig-form-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.ig-form-heading .eyebrow{margin:0 0 8px!important;font-size:12px;letter-spacing:.08em}
+.ig-form-heading .muted{margin-top:10px!important;max-width:700px}
+.ig-form-heading .mini-pill{white-space:normal;font-size:12px;line-height:1.5}
+.ig-channel-fieldset{border:0;padding:0;margin:0;min-width:0}
+.ig-channel-fieldset legend{padding:0;margin:0 0 10px;font-size:14px;color:#c5cfdd}
+#channels .instagram-rule-channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#channels .instagram-rule-channels .toggle,#channels #igAutoEnabled+span{font-size:14px}
+#channels .instagram-rule-channels .toggle,#igAutomationForm>.toggle{padding:16px;border:1px solid var(--line-strong);border-radius:11px;background:#ffffff03;margin:0;display:flex;gap:12px;align-items:flex-start}
+#channels .instagram-rule-channels .toggle:has(:checked),#igAutomationForm>.toggle:has(:checked){border-color:#f0a15e70;background:#f0a15e0a}
+#channels .instagram-rule-channels input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;padding:0;flex:0 0 20px}
+#channels .ig-diagnostics{display:block;padding:0;background:#ffffff02}
+.ig-diagnostics>summary{display:flex;flex-direction:column;gap:5px;cursor:pointer;position:relative;list-style:none;padding:20px 52px 20px 22px;color:#e5eaf3;font-weight:600;font-size:15px;min-height:64px}
+.ig-diagnostics>summary::-webkit-details-marker{display:none}
+.ig-diagnostics>summary::after{content:'+';position:absolute;right:22px;top:22px;color:#f0a15e;font-size:22px;font-weight:400}
+.ig-diagnostics[open]>summary::after{content:'−'}
+.ig-diagnostics>summary small{font-size:13px;font-weight:400;color:#a6b2c4}
+.ig-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;border-top:1px solid var(--line);padding:22px}
+.ig-tools-grid>section{display:grid;align-content:start;gap:14px;min-width:0}
+#channels .ig-tools-grid h4{font-size:16px}
+.ig-post-tool{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px}
+.field-optional{color:#98a5ba;font-weight:400;font-size:13px;margin-left:8px}
+#channels .ig-safe-note{padding:14px 22px;border-top:1px solid var(--line);font-size:13px;color:#a6b2c4}
+#igCampaigns{display:grid;gap:16px;min-width:0}
+.ig-campaign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0;margin:0;padding:20px;border:1px solid var(--line-strong);border-radius:12px;background:#ffffff02}
+.ig-campaign legend{padding:0 8px;font-size:14px;color:#f4bf91;font-weight:600}
+.ig-campaign label{min-width:0}
+.ig-campaign label:has(textarea),.ig-campaign label:last-of-type,.ig-private-preview{grid-column:1/-1}
+.ig-private-preview{padding:16px;border-left:2px solid #f0a15e99;border-radius:0 8px 8px 0;background:#f0a15e08;color:#c5cfdd;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#igWebhookStatus{padding:14px 16px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#ffffff03;color:#aebdd1}
+#igAutomationForm>details{margin:0;padding:16px;border:1px solid var(--line);border-radius:10px}
+#igAutomationForm>details summary{cursor:pointer;font-size:14px;font-weight:600;padding:3px 0}
+#igAutomationForm>details[open] summary{margin-bottom:18px}
+#igAutomationForm>details label{margin:12px 0}
+#igRulesStatus,#igAutomationStatus,#igPreviewResult,#igDiagnosticResult,#igSyncResult,#igCommentSyncResult{font-size:14px;color:#c2cddd}
+#metaReview .settings-card p,#metaReview .settings-card label,#metaReview button,#metaReview .toggle span{font-size:14px}
+#metaReview input:not([type=checkbox]),#metaReview select,#metaReview textarea{font-size:16px}
+@media(max-width:1100px){.ig-form-heading{flex-direction:column}.ig-form-heading .mini-pill{align-self:flex-start}.header-actions{flex-wrap:wrap}.settings-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){main{padding:18px 16px 28px}.hero-header h1{font-size:30px;letter-spacing:-1px}.hero-header p.muted{font-size:14px}.hero-header .header-actions{margin-top:14px}.banner{flex-wrap:wrap;gap:10px}.banner strong{padding:5px 0}.banner span:not(.banner-icon){flex:1 1 100%}.section-heading{flex-wrap:wrap}.section-heading h2{font-size:27px}.form-actions{align-items:stretch;flex-direction:column}.form-actions button{width:100%;justify-content:center}#channels .whatsapp-connect-card{padding:20px 18px 0}#channels .wa-connect-bottom{align-items:stretch;gap:16px}#channels .wa-connect-note{margin-left:-18px;margin-right:-18px;padding:16px 18px}#channels .instagram-rules{margin:18px 0;padding:18px;gap:16px}#channels .instagram-rule-channels,.ig-tools-grid,.ig-campaign{grid-template-columns:minmax(0,1fr)}#channels .ig-diagnostics{padding:0}.ig-tools-grid{padding:18px}.ig-campaign{padding:16px}.ig-campaign>*{grid-column:1!important}#channels .instagram-rules .form-actions{width:100%}#channels .instagram-rules .form-actions button{justify-self:stretch}#channels #waConnectTitle,#channels #igConnectTitle{font-size:22px}.wa-connect-description{font-size:15px!important}.messages{height:360px}.message{max-width:96%}#calendar .settings-card,#team .settings-card{padding:18px}.field-row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
