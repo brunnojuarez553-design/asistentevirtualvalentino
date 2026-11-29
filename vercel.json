@@ -16,5 +16,11 @@
       "src": "/(.*)",
       "dest": "/api/index?vm_route=/$1"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/crm-reminders",
+      "schedule": "0 12 * * *"
+    }
   ]
 }
