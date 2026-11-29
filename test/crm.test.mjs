@@ -52,6 +52,8 @@ test('CRM HTTP routes enforce authentication, tenant selection, persistence and 
  let r=await fetch(base+'/crm');assert.equal(r.status,200);const html=await r.text();assert.match(html,/Austral CRM/);assert.doesNotMatch(html,/Simular mensaje|GROQ_API_KEY/);
  const hostPage=await new Promise((resolve,reject)=>{request(base+'/',{headers:{host:'crm.australwebstudio.com'}},response=>{let text='';response.on('data',chunk=>text+=chunk);response.on('end',()=>resolve({status:response.statusCode,text}));}).on('error',reject).end();});assert.equal(hostPage.status,200);assert.match(hostPage.text,/Austral CRM/);
  r=await fetch(base+'/api/crm/workspace');assert.equal(r.status,401);
+ r=await fetch(base+'/api/cron/crm-reminders');assert.equal(r.status,401);
+ r=await fetch(base+'/api/cron/crm-reminders',{headers:{Authorization:'Bearer wrong'}});assert.equal(r.status,401);
  r=await fetch(base+'/api/crm/contacts',{method:'POST',headers:{...headers,Origin:'https://another.example'},body:JSON.stringify({name:'Rejected'})});assert.equal(r.status,403);
  r=await fetch(base+'/api/crm/workspace',{headers:{...headers,'X-Business-Id':'22222222-2222-4222-8222-222222222222'}});assert.equal(r.status,403);
  r=await fetch(base+'/api/crm/contacts',{method:'POST',headers,body:JSON.stringify({name:'Cliente persistido'})});assert.equal(r.status,200);

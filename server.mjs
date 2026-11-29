@@ -1,4 +1,6 @@
-import {crmSnapshot,crmMutate,technicalPath} from './lib/crm.mjs';
+import {crmReports} from './lib/crm-operations.mjs';
+import {reminderTemplates,validateReminder,processReminders} from './lib/crm-reminders.mjs';
+import {crmSnapshot,crmMutate,technicalPath,contacts as crmContacts} from './lib/crm.mjs';
 import {InstagramComments,commentAutomation,commentPlan,defaultCommentAutomation} from './lib/instagram-comments.mjs';
 import {MetaChannel} from './lib/meta-channel.mjs';
 import {Instagram,instagramCookie,selectInstagramEvent} from './lib/instagram.mjs';
@@ -185,6 +187,13 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
     }
     const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));};
     try {
+      if(url.pathname==='/api/cron/crm-reminders'){
+        if(req.method!=='GET'||!env.CRON_SECRET||!same(req.headers.authorization,'Bearer '+env.CRON_SECRET))return send(401,{error:'No autorizado'});
+        if(!directory)return send(503,{error:'Almacenamiento no disponible'});
+        const started=Date.now(),businesses=await directory.request('vm_businesses?select=id,slug,display_name,timezone&order=id&limit=100'),summary={businesses:0,accepted:0,blocked:0,review:0,expired:0,failed:0,limited:businesses.length===100};
+        for(const b of businesses){if(Date.now()-started>240000){summary.limited=true;break;}await requestScope.run({},async()=>{selectBusiness(b);try{const out=await processReminders({load:()=>activeStore().load(),mutate,meta:metaChannel,businessId:b.id,peopleFor:crmContacts,calendar:googleCalendar});for(const k of ['accepted','blocked','review','expired'])summary[k]+=out[k];summary.businesses++;}catch{summary.failed++;}});}
+        return send(200,summary);
+      }
       if(url.pathname==='/health')return send(200,{ok:true,mode:'simulation',outbound:false});
       if(url.pathname==='/auth/mode' && req.method==='GET')return send(200,{mode:authMode});
       if(url.pathname==='/auth/login' && req.method==='POST'){
@@ -232,7 +241,7 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
         if(url.pathname==='/relevamiento'){
           res.writeHead(302,{Location:'/dashboard#onboarding','Cache-Control':'no-store'});return res.end();
         }
-        const files={'/crm':'crm/index.html','/crm/':'crm/index.html','/crm/app.js':'crm/app.js','/crm/connections.js':'crm/connections.js','/crm/style.css':'crm/style.css','/crm/pro.js':'crm/pro.js','/crm/channels.js':'crm/channels.js','/crm/pro.css':'crm/pro.css','/crm/valentino-logo.jpg':'crm/valentino-logo.jpg','/home.css':'dashboard/home.css','/home.js':'dashboard/home.js','/austral-logo.svg':'dashboard/austral-logo.svg','/austral-theme.css':'dashboard/austral-theme.css','/privacy':'dashboard/privacy.html','/terms':'dashboard/terms.html','/data-deletion':'dashboard/data-deletion.html','/legal.css':'dashboard/legal.css','/':'dashboard/home.html','/dashboard':'dashboard/index.html','/app.js':'dashboard/app.js','/media-presentation.mjs':'dashboard/media-presentation.mjs','/style.css':'dashboard/style.css','/visual-system.css':'dashboard/visual-system.css'};
+        const files={'/crm':'crm/index.html','/crm/':'crm/index.html','/crm/app.js':'crm/app.js','/crm/connections.js':'crm/connections.js','/crm/style.css':'crm/style.css','/crm/pro.js':'crm/pro.js','/crm/channels.js':'crm/channels.js','/crm/operations.js':'crm/operations.js','/crm/operations.css':'crm/operations.css','/crm/pro.css':'crm/pro.css','/crm/valentino-logo.jpg':'crm/valentino-logo.jpg','/home.css':'dashboard/home.css','/home.js':'dashboard/home.js','/austral-logo.svg':'dashboard/austral-logo.svg','/austral-theme.css':'dashboard/austral-theme.css','/privacy':'dashboard/privacy.html','/terms':'dashboard/terms.html','/data-deletion':'dashboard/data-deletion.html','/legal.css':'dashboard/legal.css','/':'dashboard/home.html','/dashboard':'dashboard/index.html','/app.js':'dashboard/app.js','/media-presentation.mjs':'dashboard/media-presentation.mjs','/style.css':'dashboard/style.css','/visual-system.css':'dashboard/visual-system.css'};
         if(crmHost&&['/','/dashboard'].includes(url.pathname))files[url.pathname]='crm/index.html';
         if(!files[url.pathname])return send(404,{error:'No encontrado'});
         const path=files[url.pathname];res.writeHead(200,{'Content-Type':(path.endsWith('.js')||path.endsWith('.mjs'))?'text/javascript; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.svg')?'image/svg+xml':path.endsWith('.jpg')?'image/jpeg':'text/html; charset=utf-8'});return res.end(await readFile(new URL(path,import.meta.url)));
@@ -271,6 +280,8 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
           result.capabilities={whatsappReply:['owner','admin'].includes(req.panelUser.role),instagramReply:['owner','admin'].includes(req.panelUser.role),calendarBooking:['owner','admin'].includes(req.panelUser.role)};
           return send(200,result);
         }
+        if(action==='reports'&&req.method==='GET'){await currentQueue();const d=await activeStore().load(),snapshot=crmSnapshot(d,scope().business);return send(200,crmReports((d.conversations||[]).filter(c=>snapshot.conversations.some(x=>x.id===c.id)),crmContacts(d),d.crm||{},Number(url.searchParams.get('days')||30)));}
+        if(action==='reminder-templates'&&req.method==='GET'){if(!['owner','admin'].includes(req.panelUser.role))return send(403,{error:'Solo el responsable puede preparar envíos.'});return send(200,{templates:(await reminderTemplates(metaChannel,req.panelUser.businessId)).templates});}
         if(req.method!=='POST')return send(405,{error:'Método no permitido'});
         let input;try{input=JSON.parse((await readBody(req,16384)).toString('utf8'));}catch{return send(400,{error:'Datos inválidos.'});}
         if(action==='reply'){
@@ -281,6 +292,10 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
           const result=c.instagramSource?await instagram.sendReply(req.panelUser,c,input.text):await metaChannel.reply(req.panelUser,c,input.text);
           await mutate(d=>{const current=d.conversations.find(x=>x.id===c.id);if(!current)return;if(!current.messages.some(m=>m.id===result.id))current.messages.push({...result,role:'equipo'});current.draft=null;current.state='humano';audit(d,'respuesta_crm_'+c.channel,c.id);});
           return send(200,{accepted:true,delivered:false});
+        }
+        if(action==='reminders'&&input.mode==='whatsapp'){
+          const snapshot=await activeStore().load(),draft=structuredClone(snapshot),record=crmMutate(draft,action,input,req.panelUser);const r=draft.crm.reminders.find(x=>x.id===record.id);await validateReminder(metaChannel,req.panelUser.businessId,r,crmContacts(draft),googleCalendar);
+          // Recheck against current tenant contacts inside the authoritative write.
         }
         return send(200,await mutate(d=>crmMutate(d,action,input,req.panelUser)));
       }
