@@ -1,3 +1,4 @@
+import {crmSnapshot,crmMutate,technicalPath} from './lib/crm.mjs';
 import {InstagramComments,commentAutomation,commentPlan,defaultCommentAutomation} from './lib/instagram-comments.mjs';
 import {MetaChannel} from './lib/meta-channel.mjs';
 import {Instagram,instagramCookie,selectInstagramEvent} from './lib/instagram.mjs';
@@ -174,9 +175,12 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
   };
   const handler=async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
+    const crmHost=String(req.headers.host||'').split(':')[0]==='crm.australwebstudio.com';
+    const crmReturn=String(req.headers.cookie||'').split(';').some(v=>v.trim()==='__Host-aws-crm-return=1');
+    const crmReturnCookie='__Host-aws-crm-return=1; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600';
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store');
     res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'none'");
-    if(url.pathname==='/dashboard'&&metaOnboarding.configured()){
+    if((url.pathname==='/dashboard'||url.pathname==='/crm'||crmHost)&&metaOnboarding.configured()){
       res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://connect.facebook.net; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://www.facebook.com https://graph.facebook.com; frame-src https://www.facebook.com; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'none'");
     }
     const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));};
@@ -211,16 +215,16 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
       }
       if(url.pathname==='/integrations/instagram/callback'&&req.method==='GET'){
         const cookie=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(instagramCookie+'='))?.slice(instagramCookie.length+1);
-        res.setHeader('Set-Cookie',instagramCookie+'=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
-        try{const businessId=await instagram.callback(url.searchParams,cookie);res.writeHead(302,{Location:'/dashboard?instagram=connected&business='+encodeURIComponent(businessId)+'#channels'});}
-        catch{res.writeHead(302,{Location:'/dashboard?instagram=error#channels'});}
+        res.setHeader('Set-Cookie',[instagramCookie+'=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0','__Host-aws-crm-return=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0']);
+        try{const businessId=await instagram.callback(url.searchParams,cookie);res.writeHead(302,{Location:(crmReturn?'/crm':'/dashboard')+'?instagram=connected&business='+encodeURIComponent(businessId)+(crmReturn?'#business':'#channels')});}
+        catch{res.writeHead(302,{Location:crmReturn?'/crm?instagram=error#business':'/dashboard?instagram=error#channels'});}
         return res.end();
       }
       if(url.pathname==='/integrations/google/callback'&&req.method==='GET'){
         const cookie=String(req.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(googleCookie+'='))?.slice(googleCookie.length+1);
-        res.setHeader('Set-Cookie',googleCookie+'=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
-        try{const business=await googleCalendar.callback(url.searchParams,cookie);res.writeHead(302,{Location:'/dashboard?calendar=connected&business='+encodeURIComponent(business)+'#calendar'});}
-        catch{res.writeHead(302,{Location:'/dashboard?calendar=error#calendar'});}
+        res.setHeader('Set-Cookie',[googleCookie+'=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0','__Host-aws-crm-return=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0']);
+        try{const business=await googleCalendar.callback(url.searchParams,cookie);res.writeHead(302,{Location:(crmReturn?'/crm':'/dashboard')+'?calendar=connected&business='+encodeURIComponent(business)+(crmReturn?'#business':'#calendar')});}
+        catch{res.writeHead(302,{Location:crmReturn?'/crm?calendar=error#business':'/dashboard?calendar=error#calendar'});}
         return res.end();
       }
       if(!url.pathname.startsWith('/api/') && url.pathname!=='/webhooks/meta'){
@@ -228,7 +232,8 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
         if(url.pathname==='/relevamiento'){
           res.writeHead(302,{Location:'/dashboard#onboarding','Cache-Control':'no-store'});return res.end();
         }
-        const files={'/home.css':'dashboard/home.css','/home.js':'dashboard/home.js','/austral-logo.svg':'dashboard/austral-logo.svg','/austral-theme.css':'dashboard/austral-theme.css','/privacy':'dashboard/privacy.html','/terms':'dashboard/terms.html','/data-deletion':'dashboard/data-deletion.html','/legal.css':'dashboard/legal.css','/':'dashboard/home.html','/dashboard':'dashboard/index.html','/app.js':'dashboard/app.js','/media-presentation.mjs':'dashboard/media-presentation.mjs','/style.css':'dashboard/style.css','/visual-system.css':'dashboard/visual-system.css'};
+        const files={'/crm':'crm/index.html','/crm/':'crm/index.html','/crm/app.js':'crm/app.js','/crm/connections.js':'crm/connections.js','/crm/style.css':'crm/style.css','/home.css':'dashboard/home.css','/home.js':'dashboard/home.js','/austral-logo.svg':'dashboard/austral-logo.svg','/austral-theme.css':'dashboard/austral-theme.css','/privacy':'dashboard/privacy.html','/terms':'dashboard/terms.html','/data-deletion':'dashboard/data-deletion.html','/legal.css':'dashboard/legal.css','/':'dashboard/home.html','/dashboard':'dashboard/index.html','/app.js':'dashboard/app.js','/media-presentation.mjs':'dashboard/media-presentation.mjs','/style.css':'dashboard/style.css','/visual-system.css':'dashboard/visual-system.css'};
+        if(crmHost&&['/','/dashboard'].includes(url.pathname))files[url.pathname]='crm/index.html';
         if(!files[url.pathname])return send(404,{error:'No encontrado'});
         const path=files[url.pathname];res.writeHead(200,{'Content-Type':(path.endsWith('.js')||path.endsWith('.mjs'))?'text/javascript; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8'});return res.end(await readFile(new URL(path,import.meta.url)));
       }
@@ -249,6 +254,35 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
         if(req.headers.origin && req.headers.origin!==`http://${req.headers.host}` &&
            req.headers.origin!==`https://${req.headers.host}`)
           return send(403,{error:'Origen inválido'});
+      }
+      if(req.panelUser&&directory&&env.NODE_ENV==='production'&&technicalPath(url.pathname,req.method)){
+        const reviewDemo=req.panelUser.business?.slug==='austral-meta-review-demo';
+        if(!reviewDemo&&!await directory.platformAdmin(req.panelUser.id))return send(403,{error:'Esta función pertenece al panel de administración de Austral. Ingresá al CRM para atender tu negocio.',crm:true});
+      }
+      if(url.pathname.startsWith('/api/crm/')){
+        if(!req.panelUser||!scope().business)return send(403,{error:'El CRM requiere una cuenta y un negocio autorizado.'});
+        const action=url.pathname.slice('/api/crm/'.length);
+        if(action==='session'&&req.method==='GET')return send(200,{user:{id:req.panelUser.id,email:req.panelUser.email,role:req.panelUser.role},business:scope().business,memberships:req.panelUser.memberships,platformAdmin:await directory.platformAdmin(req.panelUser.id)});
+        if(action==='workspace'&&req.method==='GET'){
+          await currentQueue();const d=await activeStore().load();
+          const result=crmSnapshot(d,scope().business,await serviceRows(d));
+          const [wa,ig,cal]=await Promise.allSettled([metaOnboarding.status(req.panelUser),instagram.status(req.panelUser),googleCalendar.status(scope().business)]);
+          result.channels={whatsapp:wa.status==='fulfilled'?{configured:wa.value.configured,connected:wa.value.connected,receiving:wa.value.receivingEnabled,phone:wa.value.phone}:null,instagram:ig.status==='fulfilled'?{configured:ig.value.configured,connected:ig.value.connected,receiving:ig.value.receiving,username:ig.value.username}:null,calendar:cal.status==='fulfilled'?{configured:cal.value.configured,connected:cal.value.connected}:null};
+          result.capabilities={whatsappReply:['owner','admin'].includes(req.panelUser.role),instagramReply:['owner','admin'].includes(req.panelUser.role),calendarBooking:['owner','admin'].includes(req.panelUser.role)};
+          return send(200,result);
+        }
+        if(req.method!=='POST')return send(405,{error:'Método no permitido'});
+        let input;try{input=JSON.parse((await readBody(req,16384)).toString('utf8'));}catch{return send(400,{error:'Datos inválidos.'});}
+        if(action==='reply'){
+          if(!['owner','admin'].includes(req.panelUser.role))return send(403,{error:'El envío requiere propietario o administrador.'});
+          const snapshot=await activeStore().load(),c=snapshot.conversations.find(x=>x.id===input.id);
+          if(!c||c.state!=='humano'||c.crm?.resolved)return send(409,{error:'Tomá el control de una conversación abierta antes de responder.'});
+          if(!c.instagramSource&&!c.whatsappSource)return send(409,{error:'Esta conversación no tiene una conexión verificada para responder.'});
+          const result=c.instagramSource?await instagram.sendReply(req.panelUser,c,input.text):await metaChannel.reply(req.panelUser,c,input.text);
+          await mutate(d=>{const current=d.conversations.find(x=>x.id===c.id);if(!current)return;if(!current.messages.some(m=>m.id===result.id))current.messages.push({...result,role:'equipo'});current.draft=null;current.state='humano';audit(d,'respuesta_crm_'+c.channel,c.id);});
+          return send(200,{accepted:true,delivered:false});
+        }
+        return send(200,await mutate(d=>crmMutate(d,action,input,req.panelUser)));
       }
       if(url.pathname.startsWith('/api/instagram/')){
         if(!directory||!req.panelUser)return send(403,{error:'Seleccioná una empresa autorizada'});
@@ -278,7 +312,7 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
           if(typeof input.text!=='string'||input.text.length>4000)return send(400,{error:'Escribí un comentario de hasta 4000 caracteres.'});
           return send(200,{...commentPlan({channel:'instagram_comentario',text:input.text,mediaId:String(input.mediaId||'')},config,services),outbound:false});
         }
-        if(action==='connect'){const r=await instagram.start(req.panelUser);res.setHeader('Set-Cookie',r.cookie);return send(200,{url:r.url});}
+        if(action==='connect'){const input=JSON.parse((await readBody(req,2048)).toString('utf8'));const r=await instagram.start(req.panelUser);res.setHeader('Set-Cookie',input.returnTo==='crm'?[r.cookie,crmReturnCookie]:r.cookie);return send(200,{url:r.url});}
         if(action==='prepare')return send(200,await instagram.prepare(req.panelUser));
         if(action==='diagnose')return send(200,await instagram.diagnose(req.panelUser));
         if(action==='sync'||action==='sync-comments'){
@@ -346,7 +380,7 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
         if(!['owner','admin'].includes(req.panelUser.role))return send(403,{error:'La administración de la agenda requiere propietario o administrador'});
         let body;try{body=JSON.parse((await readBody(req,4096)).toString('utf8'));}catch{return send(400,{error:'Solicitud inválida'});}
         if(action==='connect'){
-          const result=await googleCalendar.start(req.panelUser);res.setHeader('Set-Cookie',result.cookie);return send(200,{url:result.url});
+          const result=await googleCalendar.start(req.panelUser);res.setHeader('Set-Cookie',body.returnTo==='crm'?[result.cookie,crmReturnCookie]:result.cookie);return send(200,{url:result.url});
         }
         if(action==='availability')return send(200,await googleCalendar.availability(scope().business,body));
         if(action==='book')return send(200,{booking:await googleCalendar.book(req.panelUser,body)});
@@ -508,6 +542,7 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
           }
           await mutate(async d=>{for(const event of batch){
             const c=await incoming(d,{...event,...(igRules?{instagramSelection:selectInstagramEvent(event,igRules)}:{})});
+            if(!c.duplicate&&event.channel==='whatsapp'&&!event.outboundHuman&&!event.historical)c.whatsappSource={phoneId:event.externalAccountId,inboundId:event.id,recipientId:String(event.contact),at:event.at||null};
             if(!c.duplicate&&event.channel==='instagram'&&!event.outboundHuman)c.instagramSource={accountId:event.externalAccountId,inboundId:event.id,recipientId:String(event.contact),at:event.at||null};
           }});
         }
@@ -560,7 +595,7 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
       if(url.pathname==='/api/simulate'){
         if(typeof body.text!=='string'||!body.text.trim()||body.text.length>4000||body.contact?.length>120)return send(400,{error:'Ingresá un mensaje de hasta 4000 caracteres'});
         const channel=['simulador','whatsapp','instagram','instagram_comentario'].includes(body.channel)?body.channel:'simulador';
-        return send(200,await mutate(d=>incoming(d,{...body,channel})));
+        return send(200,await mutate(async d=>{const c=await incoming(d,{...body,channel});if(!c.duplicate)c.simulated=true;return c;}));
       }
       if(url.pathname==='/api/config'){
         if(!body.tone || typeof body.tone.greeting!=='string'||!body.tone.greeting.trim()||
