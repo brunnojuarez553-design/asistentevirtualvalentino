@@ -47,3 +47,13 @@ Verify the returned configuration before changing DNS. Preserve unrelated record
 ## Validation
 
 Automated tests cover isolation and foreign identifiers, authorization, curated output, persistent CRM workflows, contact notes, status transitions, real-only inbox selection, signed WhatsApp timestamps, manual reply windows and durable duplicate prevention. Real Meta/Google authorization and customer-number delivery still require the account owner and a live connected number; no credentials or fake customers are seeded by this release.
+
+## Operational additions and tenant identity (2026-11-29)
+
+Valentino identity is resolved server-side from its verified business UUID or canonical slug. Only that business receives its official logo and red/black palette. Default login, Austral and all other businesses retain Austral branding. Switching business or logging out resets branding, clears search results and closes documents. Cosmetic branding never changes tenant permissions.
+
+The home view summarizes actual open conversations, pending follow-ups, active opportunity values grouped by currency, quote statuses and workspace activity. There are no fabricated sales or performance metrics. Global search covers only the currently returned tenant contacts, tasks, opportunities and quotes. Conversations can be pinned or marked high priority without changing assistant state.
+
+`quotes` and `templates` are additional CRM POST actions and workspace collections, protected by existing tenant authentication and compare-and-swap writes. Quotes validate contact ownership, statuses, dates, integer quantities and line prices. Totals are recomputed server-side using cents; client totals are ignored. They are internal commercial proposals with manually recorded status, not invoices, payment receipts, automatic messages or bookings. Print preview uses the browser print/PDF dialog. Saved replies are manually inserted into a human reply composer and do not change approved service content or assistant automation.
+
+Bounds: 1,000 quotes, up to 20 lines each; 100 saved replies, text up to 4,000 characters. No new schema or broad permissions. No production customer data seeded.

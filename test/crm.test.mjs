@@ -59,3 +59,29 @@ test('CRM HTTP routes enforce authentication, tenant selection, persistence and 
  r=await fetch(base+'/api/config',{method:'POST',headers,body:'{}'});assert.equal(r.status,403);assert.equal((await r.json()).crm,true);
  r=await fetch(base+'/api/crm/reply',{method:'POST',headers,body:JSON.stringify({id:'foreign',text:'No'})});assert.equal(r.status,409);
 });
+
+test('CRM tenant identity belongs only to verified Valentino business, never a matching display name',async()=>{
+ const {crmBrand}=await import('../lib/crm.mjs');
+ assert.equal(crmBrand({id:'7e06ba8f-2df5-41c1-8d6c-8fe471b3b6e4'}).key,'valentino');
+ assert.equal(crmBrand({slug:'valentino-motors'}).key,'valentino');
+ for(const b of [{id:'another',display_name:'Valentino Motors'},{slug:'australwebstudio'},null])assert.equal(crmBrand(b).key,'austral');
+});
+test('CRM quote line totals are calculated on the server and records remain tenant scoped',()=>{
+ const d=workspace(),contact=crmMutate(d,'contacts',{name:'Cliente'},user);
+ const input={title:'Diagnóstico',contactId:contact.id,status:'borrador',currency:'USD',lines:[{description:'Servicio',quantity:3,unitPrice:0.1}],total:999999};
+ const result=crmMutate(d,'quotes',input,user),q=d.crm.quotes[0];assert.equal(q.total,0.3);assert.equal(q.number,'P-0001');assert.equal(q.lines[0].total,0.3);
+ crmMutate(d,'quotes',{...input,id:result.id,status:'aceptado',lines:[{description:'Servicio completo',quantity:2,unitPrice:50.25}]},user);assert.equal(d.crm.quotes[0].number,'P-0001');assert.equal(d.crm.quotes[0].total,100.5);assert.equal(d.crm.quotes.length,1);
+ const other=workspace();assert.throws(()=>crmMutate(other,'quotes',{...input,id:result.id},user),{status:404});
+ for(const bad of [{contactId:'foreign'},{status:'sent'},{currency:'BAD'},{lines:[]},{lines:[{description:'No',quantity:-1,unitPrice:10}]},{lines:[{description:'No',quantity:1,unitPrice:Infinity}]},{validUntil:'not-a-date'}])assert.throws(()=>crmMutate(d,'quotes',{...input,...bad},user));
+ assert.equal(d.crm.quotes.length,1);assert.equal(d.config.tone.style,'private prompt');
+ assert.equal(crmSnapshot(d,{id:'a'}).quotes[0].total,100.5);
+});
+test('saved replies and conversation priorities persist without altering automation state',()=>{
+ const d=workspace();const t=crmMutate(d,'templates',{title:'Solicitud de datos',text:'Indicanos marca, modelo, año y motor.'},user);
+ crmMutate(d,'templates',{id:t.id,title:'Datos del vehículo',text:'Texto actualizado'},user);assert.equal(d.crm.templates.length,1);assert.equal(d.crm.templates[0].text,'Texto actualizado');
+ crmMutate(d,'conversation',{id:'real-ig',action:'priority',priority:'alta'},user);crmMutate(d,'conversation',{id:'real-ig',action:'pin',pinned:true},user);
+ assert.equal(d.conversations[0].state,'revision');assert.equal(d.conversations[0].crm.priority,'alta');assert.equal(d.conversations[0].crm.pinned,true);
+ assert.throws(()=>crmMutate(d,'conversation',{id:'real-ig',action:'priority',priority:'urgent'},user),{status:400});
+ assert.throws(()=>crmMutate(d,'templates',{id:'foreign',title:'No',text:'No'},user),{status:404});
+ const snapshot=crmSnapshot(d,{id:'a'});assert.equal(snapshot.templates.length,1);assert.equal(snapshot.conversations[0].crm.pinned,true);assert.equal(d.config.instagramCommentAutomation.enabled,true);
+});
