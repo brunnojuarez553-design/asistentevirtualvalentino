@@ -249,3 +249,109 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{box-shadow:none}
 @media(max-width:1100px){.ig-form-heading{flex-direction:column}.ig-form-heading .mini-pill{align-self:flex-start}.header-actions{flex-wrap:wrap}.settings-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){main{padding:18px 16px 28px}.hero-header h1{font-size:30px;letter-spacing:-1px}.hero-header p.muted{font-size:14px}.hero-header .header-actions{margin-top:14px}.banner{flex-wrap:wrap;gap:10px}.banner strong{padding:5px 0}.banner span:not(.banner-icon){flex:1 1 100%}.section-heading{flex-wrap:wrap}.section-heading h2{font-size:27px}.form-actions{align-items:stretch;flex-direction:column}.form-actions button{width:100%;justify-content:center}#channels .whatsapp-connect-card{padding:20px 18px 0}#channels .wa-connect-bottom{align-items:stretch;gap:16px}#channels .wa-connect-note{margin-left:-18px;margin-right:-18px;padding:16px 18px}#channels .instagram-rules{margin:18px 0;padding:18px;gap:16px}#channels .instagram-rule-channels,.ig-tools-grid,.ig-campaign{grid-template-columns:minmax(0,1fr)}#channels .ig-diagnostics{padding:0}.ig-tools-grid{padding:18px}.ig-campaign{padding:16px}.ig-campaign>*{grid-column:1!important}#channels .instagram-rules .form-actions{width:100%}#channels .instagram-rules .form-actions button{justify-self:stretch}#channels #waConnectTitle,#channels #igConnectTitle{font-size:22px}.wa-connect-description{font-size:15px!important}.messages{height:360px}.message{max-width:96%}#calendar .settings-card,#team .settings-card{padding:18px}.field-row{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Compact desktop workspace: prioritize work over empty presentation space. */
+@media(min-width:761px){
+ body{font-size:14px;grid-template-columns:240px minmax(0,1fr)}
+ main{padding:20px clamp(20px,2.4vw,40px) 24px}
+ .sidebar{padding:22px 14px 16px}
+ .sidebar .brand{margin-bottom:20px}
+ .business-context{padding:12px;margin-bottom:18px}
+ .business-context-label{margin-bottom:8px}
+ .sidebar .tenant-picker{margin:8px 2px 18px}
+ .sidebar-nav{gap:3px}
+ .sidebar-nav .nav{min-height:38px;padding:9px 11px;font-size:13px;gap:10px}
+ .sidebar-nav .nav .ico{width:17px;height:17px}
+ .sidebar-bottom{padding-top:18px}
+ .sidebar-status{padding:12px}
+ .sidebar-signature{padding-top:12px}
+ .hero-header{padding:4px 0 16px;margin-bottom:16px;gap:16px}
+ .hero-header h1{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:10px 0 8px}
+ .hero-header p.muted{margin:0;font-size:13px;line-height:1.6}
+ .hero-copy>.eyebrow{margin:0;font-size:10px}
+ .header-actions{padding-top:4px}
+ .banner{padding:10px 14px;margin-bottom:18px;gap:10px}
+ .banner .banner-icon{width:28px;height:28px}
+ .banner strong{padding-top:5px}
+ .banner span:not(.banner-icon){font-size:13px;line-height:1.6}
+ .section-heading{margin:14px 0 16px;gap:14px}
+ .section-heading h2,.catalog-head h2{font-size:27px;margin:8px 0}
+ .section-heading .muted,.catalog-head p.muted{font-size:14px;line-height:1.6}
+ .panel,.stat-card,.metrics article{border-radius:12px}
+ .panelhead{padding:16px 18px;gap:12px}
+ .panelhead h2,.panelhead h3{font-size:16px}
+ .panelhead .eyebrow{margin-bottom:5px}
+ button,.primary,.ghost-btn{min-height:36px;padding:8px 12px;font-size:13px;border-radius:8px}
+ input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:14px;line-height:1.5;padding:9px 12px;border-radius:8px;margin:6px 0}
+ select{padding-right:36px}
+ label,.service-form label,.designer-form label{font-size:13px;line-height:1.5}
+ textarea{min-height:68px}
+ .metrics,.overview-metrics{gap:12px;margin-bottom:14px}
+ .metrics article{padding:13px 16px;min-height:82px}
+ .metrics strong{font-size:30px;margin-top:6px}
+ .stat-card{min-height:128px;padding:16px}
+ .stat-card>strong{font-size:34px;margin:16px 0 6px}
+ .workspace{grid-template-columns:minmax(240px,.65fr) minmax(0,1.65fr);gap:16px;align-items:start}
+ .workspace>.list{min-height:280px;max-height:calc(100dvh - 130px);overflow:auto}
+ .list>label{margin:12px 16px}
+ .list #conversations{padding:4px 12px 14px}
+ .list #conversations>.muted{margin:14px 0;font-size:14px;line-height:1.6}
+ .messages{height:clamp(220px,30vh,340px);min-height:220px;padding:18px;gap:12px}
+ .messages:has(>.empty:only-child){height:150px;min-height:150px}
+ .empty{font-size:14px;line-height:1.65;max-width:390px}
+ .message{padding:10px 13px}
+ .message p{font-size:14px;line-height:1.65}
+ .message small{font-size:12px}
+ .conversation form{padding:14px 18px}
+ .conversation #reason:empty{display:none}
+ .ai-simulator-bar{padding:10px 16px;gap:12px}
+ .ai-simulator-indicator strong{font-size:12px}
+ .ai-simulator-indicator small{font-size:12px}
+ .ai-simulator-bar .ghost-btn{min-height:34px;padding:7px 10px}
+ .compose{gap:8px}
+ .settings-card form,.service-form{padding:18px 20px}
+ .settings-grid,.settings-stack{gap:16px}
+ .rule-card{padding:18px;gap:12px}
+ .rule-card p:not(.eyebrow),.settings p{font-size:14px;line-height:1.65}
+ .catalog-permissions .toggle{padding:11px 13px}
+ .service-form input,.service-form textarea{margin-bottom:12px}
+ .service-form textarea{min-height:76px}
+ .field-row{gap:14px}
+ .onboarding-progress,.onboarding-form{padding:20px 24px}
+ #calendar .settings-card,#team .settings-card{padding:20px}
+ #calendar form,#team form{gap:12px;margin-top:18px}
+ #channels .whatsapp-connect-card{padding:22px 24px 0;margin-bottom:20px}
+ #channels .wa-connect-intro{gap:16px}
+ #channels .wa-connect-mark{width:44px;height:44px;flex-basis:44px;border-radius:12px}
+ #channels #waConnectTitle,#channels #igConnectTitle{font-size:22px;margin-bottom:8px}
+ #channels .wa-connect-description{font-size:14px;line-height:1.65}
+ #channels .wa-connect-bottom{margin:18px 0;padding:14px 16px;gap:16px}
+ #channels .wa-connect-button{min-height:40px;min-width:170px;padding:10px 16px}
+ #channels .wa-connect-feedback p{font-size:14px}
+ #channels .wa-connect-note{margin:18px -24px 0;padding:13px 24px}
+ #channels .instagram-rules{padding:20px;margin:16px 0;gap:14px}
+ #channels .instagram-rules h4{font-size:18px}
+ #channels .instagram-rules textarea{min-height:80px}
+ #channels .instagram-rules input:not([type=checkbox]),#channels .instagram-rules select{margin-top:6px}
+ #channels .instagram-rule-channels .toggle,#igAutomationForm>.toggle{padding:12px 14px}
+ #channels .ig-diagnostics{padding:0}
+ .ig-diagnostics>summary{padding:15px 48px 15px 18px;min-height:56px}
+ .ig-diagnostics>summary::after{top:16px;right:18px}
+ .ig-tools-grid{padding:18px;gap:16px}
+ .ig-campaign{padding:16px;gap:14px}
+ #metaReview .settings-card{padding:22px;gap:14px}
+ #metaReview input:not([type=checkbox]),#metaReview select,#metaReview textarea{font-size:14px;padding:10px 12px}
+ #metaReview button{min-height:38px;padding:9px 14px}
+ #metaReview textarea{min-height:96px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ body{grid-template-columns:218px minmax(0,1fr)}
+ .workspace{grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr)}
+ .ai-simulator-bar{flex-wrap:wrap}
+ .hero-copy{padding-top:22px}
+}
+@media(max-width:760px){
+ .messages:has(>.empty:only-child){height:170px;min-height:170px}
+ .metrics article{min-height:86px;padding:13px 15px}
+ .metrics strong{font-size:30px;margin-top:7px}
+}
