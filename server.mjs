@@ -127,7 +127,7 @@ export async function createApp(env=process.env, store=new Store(env.STORAGE==='
       d.events.push(id);audit(d,'intervencion_whatsapp_business',c.id);return c;
     }
     const detected=knownVehicleDetails(text,c.messages||[],vehicle||c.vehicle||{});
-    c.vehicle={make:detected.brand,model:detected.model,year:detected.year,engine:detected.engine};
+    c.vehicle={make:detected.brand,model:detected.model,year:detected.year,engine:detected.engine,engineCode:detected.engineCode,transmissionCode:detected.transmissionCode,hybrid:detected.hybrid};
     let mediaAnalysis=null;
     if(mediaType && mediaId && ['audio','image'].includes(mediaType) && env.MEDIA_ANALYSIS_ENABLED==='true' && (!scope().business||scope().business.slug==='valentino-motors')){
       try{mediaAnalysis=await analyzeMetaMedia({mediaId,type:mediaType,token:env.META_ACCESS_TOKEN,groqKey:env.GROQ_API_KEY,visionKey:env.OPENAI_API_KEY,visionModel:env.VISION_MODEL});}
