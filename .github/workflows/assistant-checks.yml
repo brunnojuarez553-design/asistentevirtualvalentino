@@ -23,5 +23,7 @@ jobs:
           node --check lib/engine.mjs
           node --check lib/security.mjs
           node --check dashboard/app.js
+      - name: Install dependencies
+        run: npm ci
       - name: Run tests
         run: npm test
